@@ -67,11 +67,12 @@ One session on 28 December 2026, with an `nginx:alpine` service on the trial pla
 - A project token is enough to list, deploy and remove.
 - A double click on Start led to one deployment. It ran 16 seconds later.
 - After Stop, Railway showed `REMOVING`, then `REMOVED`.
+- The app was restarted while the container was being created. It came back, recognised the deployment and started no other.
 - A deployment that this app had not started appeared, probably from a change in the dashboard. The last wish was Off, so the
   app removed it.
 
-It also showed two mistakes, fixed since. The page said Off while Railway was still removing the container, and it blamed the
-connection when Railway had rejected the token.
+It also showed three mistakes, fixed since. The page said Off while Railway was still removing the container. It blamed the
+connection when Railway had rejected the token. And it said "no answer" in the first second of a normal start.
 
 ## Still to be checked
 
