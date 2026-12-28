@@ -20,4 +20,5 @@ const RUNNING = ["SUCCESS", "SLEEPING"];
 
 /** A status we do not know counts as alive: better to refuse a start than to have two containers. */
 export const isAlive = (d: Deployment) => !OVER.includes(d.status);
+export const isLeaving = (d: Deployment) => d.status === "REMOVING";
 export const isRunning = (d: Deployment) => RUNNING.includes(d.status);

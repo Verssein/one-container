@@ -9,6 +9,8 @@ export interface Store {
 export interface Status extends View {
   /** Set while Railway cannot be read. The phase is then the last one known. */
   unreachable: string | null;
+  /** True if Railway answered but said no, for example because of the token. */
+  rejected: boolean;
   /** False until Railway was read once. */
   checked: boolean;
   log: { id: number; at: number; text: string }[];
@@ -19,6 +21,7 @@ export class ContainerSwitch {
   private saved: Saved;
   private seen: Deployment[] | null = null;
   private unreachable: string | null = null;
+  private rejected = false;
   private log: Status["log"] = [];
   private checking: Promise<void> | null = null;
   private readonly provider: Provider;
@@ -40,6 +43,7 @@ export class ContainerSwitch {
       canStart: current.canStart && !blind,
       checked: this.seen !== null,
       unreachable: this.unreachable,
+      rejected: this.rejected,
       log: this.log,
     };
   }
@@ -75,12 +79,18 @@ export class ContainerSwitch {
     try {
       seen = await this.provider.list();
     } catch (error) {
-      if (!this.unreachable) this.note(`Railway cannot be reached: ${text(error)}`);
+      const rejected = error instanceof Refused;
+      if (!this.unreachable || rejected !== this.rejected)
+        this.note(
+          `${rejected ? "Railway refused to say what is running" : "Railway cannot be reached"}: ${text(error)}`,
+        );
       this.unreachable = text(error);
+      this.rejected = rejected;
       return;
     }
-    if (this.unreachable) this.note("Railway can be reached again.");
+    if (this.unreachable) this.note("Railway answers again.");
     this.unreachable = null;
+    this.rejected = false;
     this.compare(seen);
     this.seen = seen;
     const attempt = learn(this.saved.attempt, seen);

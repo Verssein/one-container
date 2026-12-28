@@ -49,12 +49,15 @@ function Panel(props: { status: Answer; offline: boolean; send: (path: string) =
   const words = WORDS[status.phase];
   const trouble = offline
     ? "This page cannot reach its server."
-    : status.unreachable && "Railway cannot be reached.";
+    : status.rejected
+      ? `Railway refused to answer: ${status.unreachable}. Check the token and its permissions.`
+      : status.unreachable && `Railway cannot be reached: ${status.unreachable}.`;
   return (
     <>
       {trouble && (
         <p className="notice" role="alert">
-          <b>{trouble}</b> Below is the last known state. Start is locked until it is back.
+          <b>{trouble}</b> {status.checked && "Below is the last known state. "}Start is locked until this is
+          solved.
         </p>
       )}
       <section className={`card ${status.checked ? words.tone : "busy"}`}>

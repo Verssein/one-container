@@ -109,7 +109,7 @@ async function play(seed: number, seen: Record<"late" | "two" | "crash" | "refus
   provider.fate = "ok";
   provider.meanwhile = () => {};
   provider.deliverLate();
-  for (let i = 0; i < 3; i++) await container.check();
+  for (let i = 0; i < 5; i++) await container.check();
   provider.set("SUCCESS");
   await container.check();
   const { phase } = container.status();

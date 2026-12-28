@@ -1,4 +1,4 @@
-import { type Deployment, isAlive, isRunning } from "./provider.ts";
+import { type Deployment, isAlive, isLeaving, isRunning } from "./provider.ts";
 
 /** What has to survive a restart of the app. */
 export interface Saved {
@@ -27,7 +27,9 @@ export function decide(saved: Saved, seen: Deployment[]): Action {
   const alive = seen.filter(isAlive);
   const extra = saved.wish === "off" ? alive : alive.slice(1);
   if (extra.length) return { do: "remove", deployments: extra };
-  if (saved.wish === "on" && saved.attempt?.state === "wanted" && !alive.length) return { do: "deploy" };
+  // A container that is being removed still runs for a moment, so a new one waits for it.
+  const free = !alive.length && !seen.some(isLeaving);
+  if (saved.wish === "on" && saved.attempt?.state === "wanted" && free) return { do: "deploy" };
   return { do: "nothing" };
 }
 
@@ -63,7 +65,7 @@ export function view(saved: Saved, seen: Deployment[], now: number): View {
 
 function phaseOf({ wish, attempt }: Saved, seen: Deployment[], now: number): Phase {
   const alive = seen.filter(isAlive);
-  if (wish === "off") return alive.length ? "stopping" : "off";
+  if (wish === "off") return alive.length || seen.some(isLeaving) ? "stopping" : "off";
   if (alive.length) return alive.some(isRunning) ? "running" : "creating";
   if (!attempt) return seen[0]?.status === "CRASHED" ? "crashed" : "gone";
   if (attempt.state === "wanted") return "creating";

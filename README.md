@@ -3,8 +3,7 @@
 A button that starts one container on [Railway](https://railway.com), and another that stops it. When something goes wrong,
 the page says what happened and whether it is safe to press again.
 
-**It has not run against the real Railway API yet.** It runs against a simulation that can lose answers, crash and go
-offline. [What still has to be checked](#still-to-be-checked) is listed below.
+It runs against Railway, and against a simulation that can lose answers, crash and go offline.
 
 ## Try it
 
@@ -61,10 +60,22 @@ own service.
 Create two services in one project: this app, and the one to switch on and off. Give this app a volume mounted at `/data`
 and the variables in [`.env.example`](.env.example). Use a project token, which only reaches one environment.
 
+## Seen on the real Railway
+
+One session on 28 December 2026, with an `nginx:alpine` service on the trial plan:
+
+- A project token is enough to list, deploy and remove.
+- A double click on Start led to one deployment. It ran 16 seconds later.
+- After Stop, Railway showed `REMOVING`, then `REMOVED`.
+- A deployment that this app had not started appeared, probably from a change in the dashboard. The last wish was Off, so the
+  app removed it.
+
+It also showed two mistakes, fixed since. The page said Off while Railway was still removing the container, and it blamed the
+connection when Railway had rejected the token.
+
 ## Still to be checked
 
-- Whether a project token may deploy and remove.
-- How long a new deployment takes to appear in the list. The minute is a guess.
+- How long a new deployment can take to appear in the list. The minute is a guess.
 - Railway [overlaps deployments](https://docs.railway.com/deployments/reference) of a service for a moment when one replaces
   the other. In that moment two containers run.
 - That `deploymentStop` leaves the status at `SUCCESS`, as a

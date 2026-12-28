@@ -9,14 +9,22 @@ export class FakeProvider implements Provider {
   deployments: Deployment[] = [];
   late = 0;
   created = 0;
+  /** How often a container was created while another was still being removed. */
+  overlaps = 0;
   reachable = true;
+  rejects = false;
+  slowRemoval = false;
   fate: Fate = "ok";
   /** Runs while a request to deploy is on its way. */
   meanwhile: () => void = () => {};
 
   async list() {
+    if (this.rejects) throw new Refused("Not Authorized");
     if (!this.reachable) throw new Error("offline");
-    return structuredClone(this.deployments);
+    const seen = structuredClone(this.deployments);
+    // Like Railway, it shows REMOVING for a while before REMOVED.
+    if (!this.slowRemoval) this.finishRemoval();
+    return seen;
   }
 
   async deploy() {
@@ -33,10 +41,15 @@ export class FakeProvider implements Provider {
 
   async remove({ id }: Deployment) {
     if (!this.reachable) throw new Error("offline");
-    for (const d of this.deployments) if (d.id === id) d.status = "REMOVED";
+    for (const d of this.deployments) if (d.id === id) d.status = "REMOVING";
+  }
+
+  finishRemoval() {
+    for (const d of this.deployments) if (d.status === "REMOVING") d.status = "REMOVED";
   }
 
   create() {
+    if (this.deployments.some((d) => d.status === "REMOVING")) this.overlaps++;
     this.deployments.unshift({ id: `d${++this.created}`, status: "BUILDING" });
   }
 

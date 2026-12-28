@@ -33,9 +33,45 @@ test("starts, shows the real state and stops", async () => {
   assert.equal(phase(), "running");
   container.press("off");
   assert.equal(phase(), "stopping");
+  for (let i = 0; i < 3; i++) await container.check(); // asks, sees REMOVING, sees REMOVED
+  assert.equal(phase(), "off");
+});
+
+test("says Stopping until the container is really gone", async () => {
+  await start();
+  provider.slowRemoval = true;
+  container.press("off");
   await container.check();
+  await container.check();
+  assert.equal(phase(), "stopping");
+  provider.finishRemoval();
   await container.check();
   assert.equal(phase(), "off");
+});
+
+test("a new start waits until the old container is gone", async () => {
+  await start();
+  provider.slowRemoval = true;
+  container.press("off");
+  await container.check();
+  await container.check();
+  await start();
+  assert.deepEqual([phase(), provider.created], ["creating", 1]);
+  provider.finishRemoval();
+  await container.check();
+  assert.deepEqual([phase(), provider.created, provider.overlaps], ["creating", 2, 0]);
+});
+
+test("a rejected token is not called a lost connection", async () => {
+  provider.rejects = true;
+  await container.check();
+  const { unreachable, rejected, canStart, log } = container.status();
+  assert.deepEqual([unreachable, rejected, canStart], ["Not Authorized", true, false]);
+  assert.equal(log[0]?.text, "Railway refused to say what is running: Not Authorized");
+  provider.rejects = false;
+  provider.reachable = false;
+  await container.check();
+  assert.equal(container.status().rejected, false);
 });
 
 test("a double click creates one container", async () => {
