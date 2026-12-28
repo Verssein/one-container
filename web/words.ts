@@ -12,7 +12,7 @@ export const WORDS: Record<
   unsure: {
     title: "Checking",
     tone: "busy",
-    text: "Railway did not answer the start. It may still arrive.",
+    text: "The start was sent, but Railway has not confirmed it yet.",
     retry: "Do not start again yet. This page finds out by itself, within a minute.",
   },
   lost: {
