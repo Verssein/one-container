@@ -91,10 +91,6 @@ connection when Railway had rejected the token. And it said "no answer" in the f
 One password instead of users, one container instead of several, and asking every few seconds instead of a live connection.
 Next would come live logs, a time after which the container stops by itself, and permissions for each user.
 
-## How AI was used
-
-Built with an AI assistant, under the direction of the repository owner.
-
 ## License
 
 [MIT](LICENSE)
