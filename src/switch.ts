@@ -127,10 +127,10 @@ export class ContainerSwitch {
   private async remove(deployment: Deployment): Promise<void> {
     try {
       await this.provider.remove(deployment);
-      this.note(`Asked Railway to remove ${deployment.id}.`);
+      this.note(`Asked Railway to remove ${name(deployment)}.`);
     } catch (error) {
       // Removing twice does no harm, so the next check simply tries again.
-      this.note(`Could not remove ${deployment.id}, will try again: ${text(error)}`);
+      this.note(`Could not remove ${name(deployment)}, will try again: ${text(error)}`);
     }
   }
 
@@ -138,7 +138,7 @@ export class ContainerSwitch {
     for (const deployment of seen) {
       const before = this.seen?.find((d) => d.id === deployment.id)?.status;
       if (before !== deployment.status && (this.seen || isAlive(deployment)))
-        this.note(`${deployment.id} is ${deployment.status}.`);
+        this.note(`${name(deployment)} ${IN_WORDS[deployment.status] ?? `is ${deployment.status}`}.`);
     }
   }
 
@@ -149,8 +149,27 @@ export class ContainerSwitch {
 
   private note(entry: string): void {
     const id = (this.log[0]?.id ?? 0) + 1;
-    this.log = [{ id, at: this.now(), text: entry }, ...this.log].slice(0, 30);
+    this.log = [
+      { id, at: this.now(), text: entry.charAt(0).toUpperCase() + entry.slice(1) },
+      ...this.log,
+    ].slice(0, 30);
   }
 }
 
+/** Railway's own statuses, for the log. One that is not listed here is shown as it is. */
+const IN_WORDS: Record<string, string> = {
+  QUEUED: "is waiting for its turn",
+  INITIALIZING: "is being prepared",
+  BUILDING: "is being built",
+  DEPLOYING: "is starting",
+  SUCCESS: "is running",
+  SLEEPING: "is asleep",
+  REMOVING: "is being removed",
+  REMOVED: "is gone",
+  CRASHED: "crashed",
+  FAILED: "could not be started",
+};
+
+// Railway's ids are long. The first part is enough to tell two containers apart.
+const name = ({ id }: Deployment) => `container ${id.slice(0, 8)}`;
 const text = (error: unknown) => (error instanceof Error ? error.message : String(error));

@@ -15,7 +15,11 @@ export interface Parts {
 
 export function createApp({ container, door, simulator, secureCookie }: Parts): Hono {
   const app = new Hono();
-  const status = () => ({ ...container.status(), faults: simulator ? FAULTS : null });
+  const status = () => ({
+    ...container.status(),
+    faults: simulator ? FAULTS : null,
+    fault: simulator?.waiting() ?? null,
+  });
 
   app.use(csrf());
   app.get("/healthz", (c) => c.text("ok"));

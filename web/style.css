@@ -114,9 +114,13 @@ button:disabled {
 }
 .buttons {
   display: flex;
-  flex-wrap: wrap;
+  justify-content: space-between;
   gap: 12px;
-  margin-top: 20px;
+  margin-top: 24px;
+}
+/* Start and Stop stand at opposite ends, so that a hurried thumb does not hit the wrong one. */
+.buttons button {
+  min-width: 128px;
 }
 .notice {
   margin-bottom: 16px;
@@ -135,6 +139,11 @@ button:disabled {
   border-color: var(--line);
   font-size: 15px;
   font-weight: 500;
+}
+.faults [aria-pressed="true"] {
+  border-color: var(--busy);
+  background: var(--busy);
+  color: var(--bg);
 }
 .log {
   margin: 0;

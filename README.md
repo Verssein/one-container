@@ -5,6 +5,8 @@ the page says what happened and whether it is safe to press again.
 
 It runs against Railway, and against a simulation that can lose answers, crash and go offline.
 
+<img src="docs/checking.png" width="536" alt="The page after a start whose answer was lost. It says Checking, tells the user not to start again yet, and keeps Start locked while Stop stays available.">
+
 ## Try it
 
 Node 22.18 or later. No account needed.
@@ -15,7 +17,8 @@ npm run build
 npm start        # http://localhost:3000, password: demo
 ```
 
-Press "Lose the next answer", then Start, twice. One container appears, and the page explains the wait.
+Press "Deliver the next start 8 s late", then Start. The answer is lost, the page locks Start and says why, and finds the
+container by itself a few seconds later.
 
 ## The problem
 
@@ -91,3 +94,7 @@ Next would come live logs, a time after which the container stops by itself, and
 ## How AI was used
 
 Built with an AI assistant, under the direction of the repository owner.
+
+## License
+
+[MIT](LICENSE)

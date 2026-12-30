@@ -221,3 +221,14 @@ test("only one check talks to Railway at a time", async (t) => {
   await Promise.all([container.check(), container.check(), container.check()]);
   assert.equal(list.mock.callCount(), 1);
 });
+
+test("the log says in words what Railway reports, and shows an unknown status as it is", async () => {
+  await start();
+  for (const status of ["SUCCESS", "SOMETHING_NEW"]) {
+    provider.set(status);
+    await container.check();
+  }
+  const [newest, before] = container.status().log.map((entry) => entry.text);
+  assert.match(before ?? "", /^Container \S+ is running\.$/);
+  assert.match(newest ?? "", /^Container \S+ is SOMETHING_NEW\.$/);
+});

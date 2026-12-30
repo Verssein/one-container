@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { createApp } from "../src/app.ts";
 import { Door } from "../src/auth.ts";
+import { Simulator } from "../src/simulator.ts";
 import { fileStore } from "../src/store.ts";
 import { ContainerSwitch } from "../src/switch.ts";
 import { FakeProvider, MemoryStore } from "./fake.ts";
@@ -78,4 +79,15 @@ test("the file store survives a restart", (t) => {
   assert.equal(fileStore(folder).load(), null);
   fileStore(folder).save({ wish: "on", attempt: null });
   assert.deepEqual(fileStore(folder).load(), { wish: "on", attempt: null });
+});
+
+test("the simulation shows which fault is waiting, until it has happened", async () => {
+  const simulator = new Simulator();
+  assert.equal(simulator.waiting(), null);
+  simulator.cause("refuse");
+  assert.equal(simulator.waiting(), "refuse");
+  await assert.rejects(simulator.deploy(), /limit/);
+  assert.equal(simulator.waiting(), null);
+  simulator.cause("offline");
+  assert.equal(simulator.waiting(), "offline");
 });

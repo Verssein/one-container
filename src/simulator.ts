@@ -24,6 +24,11 @@ export class Simulator implements Provider {
     } else this.next = fault;
   }
 
+  /** The fault that is still to come, or is happening now. */
+  waiting(): Fault | null {
+    return Date.now() < this.offlineUntil ? "offline" : this.next;
+  }
+
   async list(): Promise<Deployment[]> {
     this.reachable();
     for (const d of this.deployments) this.age(d);

@@ -1,10 +1,10 @@
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import type { FAULTS } from "../src/simulator.ts";
+import type { FAULTS, Fault } from "../src/simulator.ts";
 import type { Status } from "../src/switch.ts";
 import { WORDS } from "./words.ts";
 
-type Answer = Status & { faults: typeof FAULTS | null };
+type Answer = Status & { faults: typeof FAULTS | null; fault: Fault | null };
 
 async function api(path: string, body?: object): Promise<Response> {
   if (!body) return fetch(path);
@@ -87,7 +87,13 @@ function Panel(props: { status: Answer; offline: boolean; send: (path: string) =
           <h2>This is a simulation. Make something go wrong:</h2>
           <div className="faults">
             {Object.entries(status.faults).map(([fault, label]) => (
-              <button type="button" key={fault} onClick={() => send(`/api/faults/${fault}`)}>
+              <button
+                type="button"
+                key={fault}
+                aria-pressed={fault === "crash" ? undefined : fault === status.fault}
+                disabled={fault === "crash" && status.phase !== "running"}
+                onClick={() => send(`/api/faults/${fault}`)}
+              >
                 {label}
               </button>
             ))}
